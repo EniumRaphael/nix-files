@@ -146,11 +146,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1795752180,
-        "narHash": "sha256-l0tlHWpr+cfhywPFxSf3AJSMFyduSS0FVNQNpVD5yJk=",
+        "lastModified": 1795838584,
+        "narHash": "sha256-Y1K13hFiCuqQr1Mosolh+3Bvn+l3VGHdDBn8zwC0lCU=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "2f59f0fdf9105ba4ffd752672445af8cc53e7419",
+        "rev": "644a9604258e90611baf6023ec19448cff8f4102",
         "type": "gitlab"
       },
       "original": {
@@ -337,11 +337,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795632873,
-        "narHash": "sha256-mTf7Y7kjf+kx7tC/b26aebv7V21cPWs0T7HFsXFGwBI=",
+        "lastModified": 1795891388,
+        "narHash": "sha256-vFEy3cvyPMZ5ziwye26RGBr1bekZp8PhMz3BqV40n6o=",
         "owner": "EniumRaphael",
         "repo": "home-manager",
-        "rev": "ef2d7d1e4b5b30efed29ba29d5f10b88e89d8c81",
+        "rev": "579170a7c90199a3d293d1074bb948342aa5ec93",
         "type": "github"
       },
       "original": {
@@ -751,11 +751,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1795766112,
-        "narHash": "sha256-DcjxS5MffIXSFH4GoxEDfDCgFj+yAs8+DEy3Nk5wULI=",
+        "lastModified": 1795850688,
+        "narHash": "sha256-LEsgek3hhOrpdSCQQiByMPmFLqBJ63G4NWPs7ciK5q8=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "34576a9cc91841787babbc11b2a6693461467d7e",
+        "rev": "81a9ffc907258237a5b71759dd71c98c706e0d7c",
         "type": "github"
       },
       "original": {
@@ -844,16 +844,16 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1795832974,
+        "narHash": "sha256-XN5NAtLERsuB/F5DWyeUxpxILlFEHbNSUaBYOIzRJp4=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "8ce6465c7afa9179ae4f6d785e1f06dc1a5a6862",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-unstable",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -926,11 +926,11 @@
         "nixvim": "nixvim_4"
       },
       "locked": {
-        "lastModified": 1795632685,
-        "narHash": "sha256-pgEgvUOOFC/OaETLGOQhEoj+fP+wr0tP1p1ASnqa5c8=",
+        "lastModified": 1795890538,
+        "narHash": "sha256-3ZFOy/wnahkbgVVQimAPPLEoEN7agtTUaZIR6cucIq4=",
         "owner": "EniumRaphael",
         "repo": "nixvim",
-        "rev": "e9e3e5d120440e6e6273f67d64abcc524bb2a375",
+        "rev": "e02ae4d85db6d8c80052c6399d23048ee1863b31",
         "type": "github"
       },
       "original": {
