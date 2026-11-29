@@ -13,6 +13,7 @@ in
     programs = {
       steam = {
         enable = true;
+        remotePlay.openFirewall = true;
         gamescopeSession.enable = true;
         extraCompatPackages = with pkgs; [
           protonup-ng
@@ -27,13 +28,18 @@ in
       wine-staging
       dxvk
       vkd3d
-    ];
+    ] ++ lib.optional cfg.vr pkgs.android-tools;
 
     users = {
       groups.datausers = { };
       users = {
         raphael.extraGroups = [ "datausers" ];
       };
+    };
+
+    hardware = lib.mkIf cfg.vr {
+      graphics.enable32Bit = true;
+      steam-hardware.enable = true;
     };
 
     systemd.tmpfiles.rules = [
