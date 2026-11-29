@@ -74,6 +74,7 @@
     steam = {
       enable = true;
       bp = false;
+      vr = true;
     };
   };
 
