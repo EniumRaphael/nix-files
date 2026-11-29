@@ -31,6 +31,11 @@ in
         default = false;
         description = "Enable the autostart of steam in big picture";
       };
+      vr = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Enable SteamVR support";
+      };
     };
     lutris = lib.mkOption {
       type = lib.types.bool;
