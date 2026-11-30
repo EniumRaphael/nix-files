@@ -15,10 +15,11 @@
   ];
 
   boot.initrd.availableKernelModules = [
-    "xhci_pci"
     "ahci"
-    "usbhid"
+    "nvme"
     "sd_mod"
+    "usbhid"
+    "xhci_pci"
   ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
@@ -41,6 +42,12 @@
   fileSystems."/mnt/data" = {
     device = "/dev/disk/by-uuid/efa8669d-d141-4858-9e66-d3efa9a88816";
     fsType = "ext4";
+  };
+
+  fileSystems."/var/lib" = {
+    device = "/dev/disk/by-uuid/eae69fb1-c3e5-40a6-87fe-c482d7a7ecb0";
+    fsType = "ext4";
+    options = [ "noatime" ];
   };
 
   fileSystems."/mnt/disks" = {
