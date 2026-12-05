@@ -30,6 +30,7 @@ let
       token,
       labels ? genericLabels,
       container ? { },
+      hostPackages ? null,
     }:
     {
       enable = true;
@@ -46,7 +47,8 @@ let
       };
       secrets.server.connections.default.token_url =
         config.age.secrets."forgejo-runner-${token}-token".path;
-    };
+    }
+    // lib.optionalAttrs (hostPackages != null) { inherit hostPackages; };
   cfg = config.service.selfhost.git;
 in
 {
@@ -224,11 +226,16 @@ in
         nix = mkRunner {
           uuid = "d36e098d-ad8d-407c-9265-f78f4d634922";
           token = "nix";
-          labels = [ "nix:docker://nixos/nix" ];
-          container = {
-            options = "-v forgejo-nix-store:/nix";
-            valid_volumes = [ "forgejo-nix-store" ];
-          };
+          labels = [ "nix:host" ];
+          hostPackages = with pkgs; [
+            bash
+            coreutils
+            curl
+            git
+            gnused
+            jq
+            nix
+          ];
         };
         docker = {
           enable = true;
