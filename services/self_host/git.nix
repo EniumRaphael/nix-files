@@ -59,22 +59,22 @@ in
         mode = "0440";
       };
 
-      "forgejo-runner-default-token" = {
-        file = ../../secrets/forgejo-runner-default-token.age;
+      "forgejo-runner-generic-1-token" = {
+        file = ../../secrets/forgejo-runner-generic-1-token.age;
         owner = "root";
         group = "root";
         mode = "0400";
       };
 
-      "forgejo-runner-rust-token" = {
-        file = ../../secrets/forgejo-runner-rust-token.age;
+      "forgejo-runner-generic-2-token" = {
+        file = ../../secrets/forgejo-runner-generic-2-token.age;
         owner = "root";
         group = "root";
         mode = "0400";
       };
 
-      "forgejo-runner-forty-two-token" = {
-        file = ../../secrets/forgejo-runner-forty-two-token.age;
+      "forgejo-runner-generic-4-token" = {
+        file = ../../secrets/forgejo-runner-generic-4-token.age;
         owner = "root";
         group = "root";
         mode = "0400";
@@ -87,8 +87,8 @@ in
         mode = "0400";
       };
 
-      "forgejo-runner-flutter-token" = {
-        file = ../../secrets/forgejo-runner-flutter-token.age;
+      "forgejo-runner-generic-3-token" = {
+        file = ../../secrets/forgejo-runner-generic-3-token.age;
         owner = "root";
         group = "root";
         mode = "0400";
@@ -205,21 +205,21 @@ in
         secrets.mailer.PASSWD = config.age.secrets.forgejo-mail-password.path;
       };
       forgejo-runner.instances = {
-        default = mkRunner {
+        generic-1 = mkRunner {
           uuid = "362ea69f-4e4b-424d-9eb7-45e5de316dbb";
-          token = "default";
+          token = "generic-1";
         };
-        rust = mkRunner {
+        generic-2 = mkRunner {
           uuid = "3d8720af-e477-4549-a4ad-394756702a15";
-          token = "rust";
+          token = "generic-2";
         };
-        forty-two = mkRunner {
+        generic-4 = mkRunner {
           uuid = "7e7a16dd-893e-4c54-98d5-eb7c06b87a15";
-          token = "forty-two";
+          token = "generic-4";
         };
-        flutter = mkRunner {
+        generic-3 = mkRunner {
           uuid = "c28489ce-2b14-4ea3-b13e-12d90835ebab";
-          token = "flutter";
+          token = "generic-3";
         };
         nix = mkRunner {
           uuid = "d36e098d-ad8d-407c-9265-f78f4d634922";
@@ -274,7 +274,7 @@ in
       443
     ];
     virtualisation.oci-containers.containers.forgejo-dind = {
-      image = "docker:dind";
+      image = "docker:29-dind";
       environment = {
         DOCKER_TLS_CERTDIR = "/certs";
       };
@@ -288,6 +288,8 @@ in
       ];
       extraOptions = [
         "--privileged"
+        "--network=forgejo-dind"
+        "--network-alias=docker"
         "--hostname=docker"
         "--dns=1.1.1.1"
         "--dns=1.0.0.1"
@@ -296,6 +298,32 @@ in
 
     systemd = {
       services = {
+        forgejo-dind-network = {
+          description = "Réseau docker dédié au runner dind";
+          wantedBy = [ "multi-user.target" ];
+          before = [
+            "docker-forgejo-dind.service"
+            "forgejo-runner-docker.service"
+          ];
+          after = [ "docker.service" ];
+          requires = [ "docker.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = ''
+            docker=${config.virtualisation.docker.package}/bin/docker
+            $docker network inspect forgejo-dind >/dev/null 2>&1 || $docker network create forgejo-dind
+          '';
+        };
+        docker-forgejo-dind = {
+          after = [ "forgejo-dind-network.service" ];
+          requires = [ "forgejo-dind-network.service" ];
+        };
+        forgejo-runner-docker = {
+          after = [ "forgejo-dind-network.service" ];
+          requires = [ "forgejo-dind-network.service" ];
+        };
         forgejo-dind-prune = {
           description = "Nettoyage du cache docker du runner dind";
           serviceConfig.Type = "oneshot";
