@@ -53,4 +53,5 @@ in
   "vault-oidc-secret.age".publicKeys = users ++ systems;
   "restic-password.age".publicKeys = users ++ systems;
   "restic-s3-env.age".publicKeys = users ++ systems;
+  "ovh-dns.age".publicKeys = users ++ systems;
 }
