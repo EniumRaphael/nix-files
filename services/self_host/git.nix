@@ -12,6 +12,41 @@ let
     name = "forgejo.svg";
     sha256 = "sha256-rP7aZURtHBfF2OYuGLcKZhbvIN+B596T/3kaOxHUvig=";
   };
+  runnerImage = variant: "docker://ghcr.io/catthehacker/ubuntu:${variant}-26.04";
+  genericLabels = [
+    "ubuntu-latest:${runnerImage "act"}"
+    "ubuntu-26.04:${runnerImage "act"}"
+    "js:${runnerImage "js"}"
+    "rust:${runnerImage "rust"}"
+    "go:${runnerImage "go"}"
+    "dotnet:${runnerImage "dotnet"}"
+    "custom:${runnerImage "custom"}"
+    "flutter:docker://ghcr.io/cirruslabs/flutter:stable"
+    "forty-two:docker://alexandregv/remote-42"
+  ];
+  mkRunner =
+    {
+      uuid,
+      token,
+      labels ? genericLabels,
+      container ? { },
+    }:
+    {
+      enable = true;
+      settings = {
+        runner = {
+          capacity = 1;
+          inherit labels;
+        };
+        inherit container;
+        server.connections.default = {
+          url = "https://${gitDomain}";
+          inherit uuid;
+        };
+      };
+      secrets.server.connections.default.token_url =
+        config.age.secrets."forgejo-runner-${token}-token".path;
+    };
   cfg = config.service.selfhost.git;
 in
 {
@@ -170,43 +205,48 @@ in
         secrets.mailer.PASSWD = config.age.secrets.forgejo-mail-password.path;
       };
       forgejo-runner.instances = {
-        default = {
-          enable = true;
-          settings = {
-            runner.labels = [
-              "ubuntu-latest:docker://ubuntu:latest"
-            ];
-            server.connections.default = {
-              url = "https://git.enium.eu";
-              uuid = "362ea69f-4e4b-424d-9eb7-45e5de316dbb";
-            };
-          };
-          secrets.server.connections.default.token_url =
-            config.age.secrets."forgejo-runner-default-token".path;
+        default = mkRunner {
+          uuid = "362ea69f-4e4b-424d-9eb7-45e5de316dbb";
+          token = "default";
         };
-        rust = {
-          enable = true;
-          settings = {
-            runner.labels = [
-              "rust:docker://rust:alpine"
-            ];
-            server.connections.default = {
-              url = "https://git.enium.eu";
-              uuid = "3d8720af-e477-4549-a4ad-394756702a15";
-            };
+        rust = mkRunner {
+          uuid = "3d8720af-e477-4549-a4ad-394756702a15";
+          token = "rust";
+        };
+        forty-two = mkRunner {
+          uuid = "7e7a16dd-893e-4c54-98d5-eb7c06b87a15";
+          token = "forty-two";
+        };
+        flutter = mkRunner {
+          uuid = "c28489ce-2b14-4ea3-b13e-12d90835ebab";
+          token = "flutter";
+        };
+        nix = mkRunner {
+          uuid = "d36e098d-ad8d-407c-9265-f78f4d634922";
+          token = "nix";
+          labels = [ "nix:docker://nixos/nix" ];
+          container = {
+            options = "-v forgejo-nix-store:/nix";
+            valid_volumes = [ "forgejo-nix-store" ];
           };
-          secrets.server.connections.default.token_url = config.age.secrets."forgejo-runner-rust-token".path;
         };
         docker = {
           enable = true;
           settings = {
-            runner.labels = [
-              "docker:docker://docker:dind"
-            ];
+            runner = {
+              capacity = 1;
+              labels = [ "docker:${runnerImage "act"}" ];
+              envs = {
+                DOCKER_HOST = "tcp://docker:2376";
+                DOCKER_TLS_VERIFY = "1";
+                DOCKER_CERT_PATH = "/certs/client";
+              };
+            };
             container = {
-              privileged = true;
-              options = "--dns=1.1.1.1 --dns=1.0.0.1";
-              docker_host = "automount";
+              network = "forgejo-dind";
+              options = "--dns=1.1.1.1 --dns=1.0.0.1 -v forgejo-dind-certs:/certs:ro";
+              valid_volumes = [ "forgejo-dind-certs" ];
+              docker_host = "-";
             };
             server.connections.default = {
               url = "https://${gitDomain}";
@@ -215,53 +255,6 @@ in
           };
           secrets.server.connections.default.token_url =
             config.age.secrets."forgejo-runner-docker-token".path;
-        };
-        forty-two = {
-          enable = true;
-          settings = {
-            runner.labels = [
-              "forty-two:docker://alexandregv/remote-42"
-            ];
-            server.connections.default = {
-              url = "https://git.enium.eu";
-              uuid = "7e7a16dd-893e-4c54-98d5-eb7c06b87a15";
-            };
-          };
-          secrets.server.connections.default.token_url =
-            config.age.secrets."forgejo-runner-forty-two-token".path;
-        };
-        nix = {
-          enable = true;
-          settings = {
-            runner.labels = [
-              "nix:docker://nixos/nix"
-            ];
-            container = {
-              options = "-v forgejo-nix-store:/nix";
-              valid_volumes = [
-                "forgejo-nix-store"
-              ];
-            };
-            server.connections.default = {
-              url = "https://git.enium.eu";
-              uuid = "d36e098d-ad8d-407c-9265-f78f4d634922";
-            };
-          };
-          secrets.server.connections.default.token_url = config.age.secrets."forgejo-runner-nix-token".path;
-        };
-        flutter = {
-          enable = true;
-          settings = {
-            runner.labels = [
-              "flutter:docker://ghcr.io/cirruslabs/flutter:stable"
-            ];
-            server.connections.default = {
-              url = "https://git.enium.eu";
-              uuid = "c28489ce-2b14-4ea3-b13e-12d90835ebab";
-            };
-          };
-          secrets.server.connections.default.token_url =
-            config.age.secrets."forgejo-runner-flutter-token".path;
         };
       };
       nginx = {
