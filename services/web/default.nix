@@ -20,6 +20,7 @@ in
 {
   imports = [
     portefolio
+    ./redirects.nix
   ];
 
   config = {
@@ -27,6 +28,9 @@ in
       enable = true;
       recommendedGzipSettings = true;
       recommendedProxySettings = true;
+      commonHttpConfig = ''
+        proxy_headers_hash_max_size 1024;
+      '';
     };
     security.acme = {
       acceptTerms = true;
