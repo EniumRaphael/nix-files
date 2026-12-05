@@ -132,7 +132,26 @@
       vault = true;
     };
     forty_two.irc = false;
-    web.portefolio = true;
+    web = {
+      portefolio = true;
+      redirects = [
+        {
+          target = "enium.eu";
+          sources = [
+            "enium.fr"
+            "enium.dev"
+            "enium.app"
+          ];
+        }
+        {
+          target = "parodi.tech";
+          sources = [
+            "parodi.dev"
+            "parodi.vin"
+          ];
+        }
+      ];
+    };
     server = {
       minecraft = false;
       teamspeak = false;
