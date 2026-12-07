@@ -1,0 +1,51 @@
+name: pr
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+env:
+  NIX_CONFIG: "experimental-features = nix-command flakes"
+
+jobs:
+  eval:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: nix
+    steps:
+      - name: Checkout PR
+        run: |
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git fetch -q --depth=1 origin "refs/pull/${{ github.event.pull_request.number }}/head"
+          git checkout -q FETCH_HEAD
+      - name: Flake check (evaluation)
+        run: nix flake check --no-build
+
+  build:
+    needs: eval
+    runs-on: nix
+    strategy:
+      fail-fast: false
+      matrix:
+        host:
+          - server
+          - framework
+          - fix
+    steps:
+      - name: Checkout PR
+        run: |
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git fetch -q --depth=1 origin "refs/pull/${{ github.event.pull_request.number }}/head"
+          git checkout -q FETCH_HEAD
+      - name: Build ${{ matrix.host }}
+        run: |
+          nix build \
+            ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" \
+            --no-link \
+            --print-build-logs
