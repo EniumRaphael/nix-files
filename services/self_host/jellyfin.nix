@@ -47,17 +47,6 @@ let
   };
 
   recyclarrConfig = pkgs.writeText "recyclarr.yml" ''
-    sonarr:
-      series:
-        base_url: http://localhost:8989
-        api_key: !env_var SONARR_API_KEY
-        quality_definition:
-          type: series
-        quality_profiles:
-          - trash_id: 72dae194fc92bf828f32cde7744e51a1
-            reset_unmatched_scores:
-              enabled: true
-
     radarr:
       movies:
         base_url: http://localhost:7878
@@ -65,9 +54,71 @@ let
         quality_definition:
           type: movie
         quality_profiles:
-          - trash_id: d1d67249d3890e49bc12e275d989a7e9
+          - name: FR-Bluray-Remux-VF-VO
             reset_unmatched_scores:
               enabled: true
+            upgrade:
+              allowed: true
+              until_quality: Bluray-Remux 1080p
+              until_score: 1800
+            min_format_score: -4000
+            qualities:
+              - name: Bluray-Remux 1080p
+                qualities:
+                  - Bluray-1080p
+                  - Remux-1080p
+        custom_formats:
+          - trash_ids:
+              - 533f782474f0819643c2ec0c1eeeb0ac # Language: Not French
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: -3000
+          - trash_ids:
+              - 5322da05b19d857acc1e75be3edf47b3 # FR HD Bluray Tier 01
+              - ed27ebfef2f323e964fb1f61391bcb35 # HD Bluray Tier 01
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: 1800
+          - trash_ids:
+              - 57f34251344be2e283fc30e00e458be6 # FR HD Bluray Tier 02
+              - c20c8647f2746a1f4c4262b0fbbeeeae # HD Bluray Tier 02
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: 1750
+          - trash_ids:
+              - 5608c71bcebba0a5e666223bae8c9227 # HD Bluray Tier 03
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: 1700
+          - trash_ids:
+              - 5583260016e0b9f683f53af41fb42e4a # FR Remux Tier 01
+              - 3a3ff47579026e76d6504ebea39390de # Remux Tier 01
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: 1000
+          - trash_ids:
+              - 9019d81307e68cd4a7eb06a567e833b8 # FR Remux Tier 02
+              - 9f98181fe5a3fbeb0cc29340da2a468a # Remux Tier 02
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: 950
+          - trash_ids:
+              - 8baaf0b3142bf4d94c42a724f034e27a # Remux Tier 03
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: 900
+          - trash_ids:
+              - ed38b889b31be83fda192888e2286d83 # BR-DISK
+              - 90a6f9a284dff5103f6346090e6280c8 # LQ
+              - e204b80c87be9497a8a6eaff48f72905 # LQ (Release Title)
+              - 48f031e76111f17ea94898f4cdc34fdc # FR LQ
+              - dc98083864ea246d05a42df0d05f81cc # x265 (HD)
+              - b8cd450cbfa689c0259a01d9e29ba3d6 # 3D
+              - 0a3f082873eb454bde444150b70253cc # Extras
+              - cae4ca30163749b891686f95532519bd # AV1
+            assign_scores_to:
+              - name: FR-Bluray-Remux-VF-VO
+                score: -10000
   '';
 
   dockerUnits = lib.genAttrs (map (name: "docker-${name}") arrContainers) (_: {
