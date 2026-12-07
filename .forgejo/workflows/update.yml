@@ -1,0 +1,61 @@
+name: update
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+env:
+  NIX_CONFIG: "experimental-features = nix-command flakes"
+  BRANCH: bot/flake-update
+  BASE: master
+  TITLE: "chore(nix[flake]): update flake.lock"
+
+jobs:
+  update:
+    runs-on: nix
+    steps:
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.BOT_TOKEN }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          git clone -q --branch "$BASE" "https://oauth2:${TOKEN}@${SERVER#https://}/${REPO}.git" .
+          git config user.name "Flake Updater"
+          git config user.email "no-reply@enium.eu"
+
+      - name: Update flake.lock
+        id: lock
+        run: |
+          nix flake update
+          if git diff --quiet -- flake.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push update branch
+        if: steps.lock.outputs.changed == 'true'
+        run: |
+          git switch -q -c "$BRANCH"
+          git add flake.lock
+          git commit -q -m "$TITLE"
+          git push -q --force origin "$BRANCH"
+
+      - name: Open PR
+        if: steps.lock.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ secrets.BOT_TOKEN }}
+          API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+        run: |
+          auth="Authorization: token ${TOKEN}"
+          num=$(curl -fsS -H "$auth" "$API/pulls?state=open&limit=50" \
+            | jq -r --arg b "$BRANCH" '.[] | select(.head.ref == $b) | .number' \
+            | head -n1)
+          if [ -z "$num" ]; then
+            curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+              -d "$(jq -n --arg h "$BRANCH" --arg b "$BASE" --arg t "$TITLE" \
+                '{head: $h, base: $b, title: $t, body: "Mise à jour automatique du lock."}')" \
+              "$API/pulls" > /dev/null
+          fi
