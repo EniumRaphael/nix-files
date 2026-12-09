@@ -84,5 +84,6 @@
     supportedFilesystems = {
       zfs = true;
     };
+    zfs.forceImportRoot = false;
   };
 }
