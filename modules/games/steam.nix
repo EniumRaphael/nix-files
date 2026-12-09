@@ -66,7 +66,6 @@ in
         alsa.enable = true;
         alsa.support32Bit = true;
         pulse.enable = true;
-        jack.enable = true;
       };
       desktopManager.plasma6.enable = lib.mkIf cfg.bp true;
       displayManager = lib.mkIf cfg.bp {
