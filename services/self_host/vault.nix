@@ -46,6 +46,7 @@ in
           SSO_PKCE = true;
           SSO_SCOPES = "openid profile email";
           SSO_ONLY = true;
+          SSO_AUTH_ONLY_NOT_SESSION = true;
           SMTP_HOST = "smtp.migadu.com";
           SMTP_PORT = 465;
           SMTP_SECURITY = "force_tls";
