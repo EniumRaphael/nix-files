@@ -24,6 +24,7 @@ in
   "arr-api-keys.age".publicKeys = serverSecrets;
   "cachix-key.age".publicKeys = allHosts;
   "wireguard-secret.age".publicKeys = serverSecrets;
+  "wireguard-raphael.age".publicKeys = desktopSecrets;
   "mail-perso-pro-password.age".publicKeys = desktopSecrets;
   "mail-perso-tech-password.age".publicKeys = desktopSecrets;
   "mail-enium-password.age".publicKeys = desktopSecrets;

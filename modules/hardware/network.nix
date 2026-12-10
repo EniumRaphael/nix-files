@@ -10,10 +10,14 @@ let
   ipv6 = import ./ipv6.nix {
     inherit config pkgs lib;
   };
+  wireguard = import ./wireguard.nix {
+    inherit config pkgs lib;
+  };
 in
 {
   imports = [
     ipv6
+    wireguard
   ];
   config = lib.mkIf cfg.enable (
     lib.mkMerge [

@@ -51,6 +51,7 @@
       enable = true;
       wireless = true;
       resolved = true;
+      wireguard.enable = true;
     };
     avahi = true;
     bluetooth = true;
