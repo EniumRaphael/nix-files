@@ -14,11 +14,6 @@ let
     ];
     publicKey = "YQzH/1F+z/we95VHfjCMyA2tLa168Xk11mhxw0ydv3Y=";
     endpoint = "82.67.99.77:55194";
-    # Pas le DNS du .conf : celui de Free échoue à la validation DNSSEC de resolved
-    dns = [
-      "80.67.169.12"
-      "80.67.169.40"
-    ];
   };
 in
 {
@@ -35,7 +30,6 @@ in
       wg-quick.interfaces.home = {
         autostart = false;
         address = freebox.address;
-        dns = freebox.dns;
         mtu = 1360;
         privateKeyFile = config.age.secrets."wireguard-raphael".path;
         peers = [
