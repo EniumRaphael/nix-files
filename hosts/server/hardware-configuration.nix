@@ -53,6 +53,7 @@
   fileSystems."/mnt/disks" = {
     device = "rpool/data";
     fsType = "zfs";
+    options = [ "nofail" ];
   };
 
   swapDevices = [ ];

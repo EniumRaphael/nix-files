@@ -15,6 +15,7 @@ let
     sha256 = "sha256-hL51zJkFxUys1CoM8yUxiH8BDw111wh3Qv7eTLm+XYo=";
   };
   dataDir = "/mnt/disks/nextcloud";
+  requiresDisks.unitConfig.RequiresMountsFor = [ "/mnt/disks" ];
 in
 {
   config = lib.mkIf cfg {
@@ -57,13 +58,18 @@ in
         "d /mnt/disks/nextcloud/data 0750 nextcloud nextcloud -"
         "d /var/log/nextcloud 0750 nextcloud nextcloud -"
       ];
-      services."nextcloud-setup" = {
-        requires = [
-          "postgresql.service"
-        ];
-        after = [
-          "postgresql.service"
-        ];
+      services = {
+        nextcloud-setup = requiresDisks // {
+          requires = [
+            "postgresql.service"
+          ];
+          after = [
+            "postgresql.service"
+          ];
+        };
+        nextcloud-cron = requiresDisks;
+        nextcloud-update-db = requiresDisks;
+        phpfpm-nextcloud = requiresDisks;
       };
     };
 

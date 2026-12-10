@@ -42,6 +42,7 @@ in
       ];
     };
     systemd = {
+      services.immich-server.unitConfig.RequiresMountsFor = [ "/mnt/disks" ];
       services.update-immich-containers = {
         script = ''
           containers=(immich-machine-learning)

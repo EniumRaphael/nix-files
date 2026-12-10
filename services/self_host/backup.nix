@@ -49,10 +49,13 @@ in
       };
     };
 
-    systemd.tmpfiles.rules = [
-      "e /var/backup/forgejo - - - 3d"
-      "e /var/backup/postgresql - - - 3d"
-    ];
+    systemd = {
+      services.restic-backups-daily.unitConfig.RequiresMountsFor = [ mediaDir ];
+      tmpfiles.rules = [
+        "e /var/backup/forgejo - - - 3d"
+        "e /var/backup/postgresql - - - 3d"
+      ];
+    };
 
     services = {
       postgresqlBackup = lib.mkIf enabled.nextcloud {

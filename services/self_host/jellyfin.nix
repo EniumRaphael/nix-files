@@ -122,6 +122,7 @@ let
   '';
 
   dockerUnits = lib.genAttrs (map (name: "docker-${name}") arrContainers) (_: {
+    unitConfig.RequiresMountsFor = [ data_dir ];
     after = [
       "zfs-mount.service"
       "docker-network-arr.service"
