@@ -31,41 +31,5 @@ in
       sslCiphers = "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305";
       sslProtocols = "TLSv1.2 TLSv1.3";
     };
-    security.apparmor.policies.nginx = {
-      state = "enforce";
-      profile = ''
-        #include <tunables/global>
-
-        profile nginx /run/current-system/sw/bin/nginx {
-          #include <abstractions/base>
-          #include <abstractions/nameservice>
-          #include <abstractions/ssl_certs>
-
-          # Binaire
-          /run/current-system/sw/bin/nginx  r,
-
-          # Config
-          /etc/nginx/**             r,
-
-          # Logs
-          /var/log/nginx/**         rw,
-
-          # Certs
-          /var/lib/acme/**          r,
-
-          # Tmp
-          /tmp/nginx/**             rw,
-
-          # Réseau
-          network inet  stream,
-          network inet6 stream,
-
-          # Interdit
-          deny /home/**             rw,
-          deny /root/**             rw,
-          deny /etc/shadow          r,
-        }
-      '';
-    };
   };
 }

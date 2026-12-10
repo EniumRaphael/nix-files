@@ -198,25 +198,5 @@ in
         };
       };
     };
-    security.apparmor.policies.nextcloud = {
-      state = "enforce";
-      profile = ''
-        #include <tunables/global>
-        profile nextcloud /run/current-system/sw/bin/php-fpm {
-          #include <abstractions/base>
-          #include <abstractions/nameservice>
-          #include <abstractions/php>
-          /mnt/data/nextcloud/**     rw,
-          /etc/nextcloud/**         r,
-          /var/log/nextcloud/**     rw,
-          network unix stream,
-          deny /home/**             rw,
-          deny /root/**             rw,
-          deny /etc/shadow          r,
-          deny network inet  stream,  # Pas d'accès internet direct
-          deny network inet6 stream,
-        }
-      '';
-    };
   };
 }
