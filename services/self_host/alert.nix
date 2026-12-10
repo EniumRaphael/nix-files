@@ -100,7 +100,8 @@ in
           script = ''
             if [ ! -f ${stampFile} ]; then
               ${notify} "Backup failed" \
-                "${stampFile} doesn't exist. So the backup wasn't running in the last 24h" exit 0
+                "${stampFile} doesn't exist. So the backup wasn't running in the last ${toString maxAgeHours}h"
+              exit 0
             fi
 
             age=$(( $(date +%s) - $(stat -c %Y ${stampFile}) ))
