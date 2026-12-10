@@ -15,10 +15,12 @@ let
     name = "autorun-healthcheck";
     runtimeInputs = [
       pkgs.curl
+      pkgs.getent
       pkgs.systemd
     ];
     text = ''
       systemctl is-active --quiet sshd nginx
+      getent ahosts smtp.migadu.com > /dev/null
       ${lib.optionalString config.service.selfhost.vault ''
         systemctl is-active --quiet vaultwarden
         curl -fsS -o /dev/null --max-time 10 "http://[::1]:${toString config.services.vaultwarden.config.ROCKET_PORT}/alive"
