@@ -13,10 +13,23 @@ let
     git = config.service.selfhost.git;
     vault = config.service.selfhost.vault;
     sso = config.service.selfhost.sso;
+    matrix = config.service.selfhost.matrix;
+    jellyfin = config.service.selfhost.jellyfin;
   };
 
   backupRoot = "/var/backup";
   nextcloudDataDir = "/mnt/disks/nextcloud";
+  mediaDir = "/mnt/disks";
+  tuwunelDir = config.services.matrix-tuwunel.settings.global.database_path;
+  arrApps = [
+    "qbittorrent"
+    "prowlarr"
+    "radarr"
+    "sonarr"
+    "bazarr"
+    "recyclarr"
+    "seerr"
+  ];
 in
 {
   config = lib.mkIf cfg {
@@ -68,7 +81,19 @@ in
           ++ lib.optional enabled.nextcloud "${backupRoot}/postgresql"
           ++ lib.optional enabled.vault "${backupRoot}/vaultwarden"
           ++ lib.optional enabled.git "${backupRoot}/forgejo"
-          ++ lib.optional enabled.sso config.services.kanidm.server.settings.online_backup.path;
+          ++ lib.optional enabled.sso config.services.kanidm.server.settings.online_backup.path
+          ++ lib.optional enabled.matrix "${backupRoot}/tuwunel"
+          ++ lib.optionals enabled.jellyfin (
+            [ "${mediaDir}/jellyfin" ] ++ map (app: "${mediaDir}/${app}/config") arrApps
+          );
+
+        # RocksDB n'est pas copiable à chaud : arrêt de tuwunel le temps d'un rsync incrémental
+        backupPrepareCommand = lib.optionalString enabled.matrix ''
+          set -eu
+          ${pkgs.systemd}/bin/systemctl stop tuwunel
+          trap '${pkgs.systemd}/bin/systemctl start tuwunel' EXIT
+          ${pkgs.rsync}/bin/rsync -a --delete ${tuwunelDir} ${backupRoot}/tuwunel/
+        '';
 
         exclude = [
           "**/*.log"
@@ -76,6 +101,12 @@ in
           "**/cache/**"
           "**/lost+found/**"
           "**/tmp/**"
+          "**/MediaCover/**"
+          "${mediaDir}/jellyfin/cache"
+          "${mediaDir}/jellyfin/metadata"
+          "${mediaDir}/jellyfin/transcodes"
+          # les *.log de RocksDB sont son WAL, pas des journaux
+          "!${backupRoot}/tuwunel/*.log"
         ];
 
         timerConfig = {
