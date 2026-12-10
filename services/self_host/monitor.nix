@@ -50,6 +50,13 @@ in
         group = "grafana";
         mode = "0440";
       };
+
+      "alertmanager-env" = {
+        file = ../../secrets/alertmanager-env.age;
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
     };
 
     services = {
@@ -213,16 +220,18 @@ in
       prometheus = {
         enable = true;
         checkConfig = false;
+        alertmanagers = [ { static_configs = [ { targets = [ "[::1]:9093" ]; } ]; } ];
         alertmanager = {
           enable = true;
           listenAddress = "[::1]";
           port = 9093;
+          environmentFile = config.age.secrets.alertmanager-env.path;
           configuration = {
             global = {
               smtp_smarthost = "smtp.migadu.com:465";
               smtp_from = "grafana@enium.eu";
               smtp_auth_username = "grafana@enium.eu";
-              smtp_auth_password_file = config.age.secrets.grafana-mail-password.path;
+              smtp_auth_password = "$SMTP_PASSWORD";
               smtp_require_tls = false;
             };
 

@@ -41,6 +41,7 @@ in
   "grafana-oidc-secret.age".publicKeys = serverSecrets;
   "grafana-secret-key.age".publicKeys = serverSecrets;
   "grafana-mail-password.age".publicKeys = serverSecrets;
+  "alertmanager-env.age".publicKeys = serverSecrets;
   "forgejo-oidc-secret.age".publicKeys = serverSecrets;
   "forgejo-runner-docker-token.age".publicKeys = serverSecrets;
   "forgejo-runner-generic-1-token.age".publicKeys = serverSecrets;
