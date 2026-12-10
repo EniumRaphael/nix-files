@@ -39,6 +39,10 @@ in
       services.nixos-auto-rebuild = {
         description = "Pull, test and switch the configuration";
 
+        # le switch lancé par ce service ne doit ni l'arrêter ni le relancer
+        restartIfChanged = false;
+        unitConfig.X-StopOnRemoval = false;
+
         path = [
           pkgs.git
           pkgs.nixos-rebuild
