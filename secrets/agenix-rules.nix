@@ -12,46 +12,49 @@ let
   users = [
     root
   ];
+
+  serverSecrets = users ++ [ main-server ];
+  desktopSecrets = users ++ [
+    fix
+    framework
+  ];
+  allHosts = users ++ systems;
 in
 {
-  "arr-api-keys.age".publicKeys = users ++ systems;
-  "cachix-key.age".publicKeys = users ++ systems;
-  "wireguard-secret.age".publicKeys = users ++ systems;
-  "mail-perso-pro-password.age".publicKeys = users ++ systems;
-  "mail-perso-tech-password.age".publicKeys = users ++ systems;
-  "mail-enium-password.age".publicKeys = users ++ systems;
-  "mail-icloud-password.age".publicKeys = users ++ systems;
-  "mailjet-user.age".publicKeys = users ++ systems;
-  "mailjet-pass.age".publicKeys = users ++ systems;
-  "alert-mail-password.age".publicKeys = users ++ systems;
-  "nextcloud-admin-pass.age".publicKeys = users ++ systems;
-  "nextcloud-database.age".publicKeys = users ++ systems;
-  "nextcloud-oidc-secret.age".publicKeys = users ++ systems;
-  "nextcloud-mail-password.age".publicKeys = users ++ systems;
-  "nextcloud-calendar.age".publicKeys = users ++ systems;
-  "matrix-oidc-secret.age".publicKeys = users ++ systems;
-  "matrix-registration-token.age".publicKeys = users ++ systems;
-  "matrix-turn-secret.age".publicKeys = users ++ systems;
-  "livekit-keys.age".publicKeys = users ++ systems;
-  "grafana-oidc-secret.age".publicKeys = users ++ systems;
-  "grafana-secret-key.age".publicKeys = users ++ systems;
-  "grafana-mail-password.age".publicKeys = users ++ systems;
-  "forgejo-oidc-secret.age".publicKeys = users ++ systems;
-  "forgejo-runner-token.age".publicKeys = users ++ systems;
-  "forgejo-runner-docker-token.age".publicKeys = users ++ systems;
-  "forgejo-runner-generic-1-token.age".publicKeys = users ++ systems;
-  "forgejo-runner-generic-2-token.age".publicKeys = users ++ systems;
-  "forgejo-runner-generic-4-token.age".publicKeys = users ++ systems;
-  "forgejo-runner-nix-token.age".publicKeys = users ++ systems;
-  "forgejo-runner-generic-3-token.age".publicKeys = users ++ systems;
-  "forgejo-mail-password.age".publicKeys = users ++ systems;
-  "immich-mail-password.age".publicKeys = users ++ systems;
-  "immich-oidc-secret.age".publicKeys = users ++ systems;
-  "kandim-admin.age".publicKeys = users ++ systems;
-  "kandim-idmAdmin.age".publicKeys = users ++ systems;
-  "vault-secret-env.age".publicKeys = users ++ systems;
-  "vault-oidc-secret.age".publicKeys = users ++ systems;
-  "restic-password.age".publicKeys = users ++ systems;
-  "restic-s3-env.age".publicKeys = users ++ systems;
-  "ovh-dns.age".publicKeys = users ++ systems;
+  "arr-api-keys.age".publicKeys = serverSecrets;
+  "cachix-key.age".publicKeys = allHosts;
+  "wireguard-secret.age".publicKeys = serverSecrets;
+  "mail-perso-pro-password.age".publicKeys = desktopSecrets;
+  "mail-perso-tech-password.age".publicKeys = desktopSecrets;
+  "mail-enium-password.age".publicKeys = desktopSecrets;
+  "mail-icloud-password.age".publicKeys = desktopSecrets;
+  "alert-mail-password.age".publicKeys = serverSecrets;
+  "nextcloud-database.age".publicKeys = serverSecrets;
+  "nextcloud-oidc-secret.age".publicKeys = serverSecrets;
+  "nextcloud-mail-password.age".publicKeys = serverSecrets;
+  "nextcloud-calendar.age".publicKeys = desktopSecrets;
+  "matrix-oidc-secret.age".publicKeys = serverSecrets;
+  "matrix-registration-token.age".publicKeys = serverSecrets;
+  "matrix-turn-secret.age".publicKeys = serverSecrets;
+  "livekit-keys.age".publicKeys = serverSecrets;
+  "grafana-oidc-secret.age".publicKeys = serverSecrets;
+  "grafana-secret-key.age".publicKeys = serverSecrets;
+  "grafana-mail-password.age".publicKeys = serverSecrets;
+  "forgejo-oidc-secret.age".publicKeys = serverSecrets;
+  "forgejo-runner-docker-token.age".publicKeys = serverSecrets;
+  "forgejo-runner-generic-1-token.age".publicKeys = serverSecrets;
+  "forgejo-runner-generic-2-token.age".publicKeys = serverSecrets;
+  "forgejo-runner-generic-4-token.age".publicKeys = serverSecrets;
+  "forgejo-runner-nix-token.age".publicKeys = serverSecrets;
+  "forgejo-runner-generic-3-token.age".publicKeys = serverSecrets;
+  "forgejo-mail-password.age".publicKeys = serverSecrets;
+  "immich-mail-password.age".publicKeys = serverSecrets;
+  "immich-oidc-secret.age".publicKeys = serverSecrets;
+  "kandim-admin.age".publicKeys = serverSecrets;
+  "kandim-idmAdmin.age".publicKeys = serverSecrets;
+  "vault-secret-env.age".publicKeys = serverSecrets;
+  "vault-oidc-secret.age".publicKeys = serverSecrets;
+  "restic-password.age".publicKeys = serverSecrets;
+  "restic-s3-env.age".publicKeys = serverSecrets;
+  "ovh-dns.age".publicKeys = serverSecrets;
 }
