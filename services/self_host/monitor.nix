@@ -219,7 +219,7 @@ in
       };
       prometheus = {
         enable = true;
-        checkConfig = false;
+        checkConfig = "syntax-only";
         alertmanagers = [ { static_configs = [ { targets = [ "[::1]:9093" ]; } ]; } ];
         alertmanager = {
           enable = true;
@@ -349,7 +349,69 @@ in
             proxy_url = "http://[::1]:9115";
           }
         ];
-        ruleFiles = lib.mkForce [ "/etc/prometheus/services.rules" ];
+        rules = [
+          ''
+            groups:
+            - name: services
+              rules:
+              - alert: ServiceDown
+                expr: systemd_unit_state{state="failed"} == 1
+                for: 1m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "Service {{ $labels.name }} en échec"
+                  description: "Le service {{ $labels.name }} est en état 'failed' depuis >1m sur {{ $labels.instance }}."
+              - alert: EndpointDown
+                expr: probe_success == 0
+                for: 3m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "{{ $labels.instance }} injoignable"
+                  description: "La sonde HTTP vers {{ $labels.instance }} échoue depuis >3m."
+              - alert: TlsCertExpiringSoon
+                expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
+                for: 1h
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Certificat TLS de {{ $labels.instance }} bientôt expiré"
+                  description: "Le certificat TLS de {{ $labels.instance }} expire dans moins de 14 jours."
+              - alert: DiskAlmostFull
+                expr: node_filesystem_avail_bytes{fstype=~"ext4|zfs|vfat"} / node_filesystem_size_bytes < 0.10
+                for: 10m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Disque {{ $labels.mountpoint }} presque plein"
+                  description: "Moins de 10% d'espace libre sur {{ $labels.mountpoint }} ({{ $labels.instance }}) depuis >10m."
+              - alert: MemoryLow
+                expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+                for: 10m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Mémoire faible sur {{ $labels.instance }}"
+                  description: "Moins de 10% de mémoire disponible sur {{ $labels.instance }} depuis >10m."
+              - alert: TargetDown
+                expr: up == 0
+                for: 5m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "Cible {{ $labels.job }} injoignable"
+                  description: "Prometheus n'arrive plus à scraper {{ $labels.instance }} (job {{ $labels.job }}) depuis >5m."
+              - alert: AlertDeliveryFailing
+                expr: rate(alertmanager_notifications_failed_total[10m]) > 0
+                for: 10m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "Envoi des alertes en échec"
+                  description: "Alertmanager n'arrive pas à envoyer les notifications ({{ $labels.integration }}) depuis >10m."
+          ''
+        ];
       };
       loki = {
         enable = true;
@@ -455,19 +517,6 @@ in
 
     environment.etc = {
       "grafana/dashboards".source = dashboardsDir;
-      "prometheus/services.rules".text = ''
-        groups:
-        - name: services
-          rules:
-          - alert: ServiceDown
-            expr: node_systemd_unit_state{state="failed"} == 1
-            for: 1m
-            labels:
-              severity: critical
-            annotations:
-              summary: "Service {{ $labels.name }} en échec"
-              description: "Le service {{ $labels.name }} est en état 'failed' depuis >1m sur {{ $labels.instance }}."
-      '';
     };
 
   };
