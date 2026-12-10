@@ -25,6 +25,8 @@ let
     "https://vault.infra.parodi.tech"
     "https://raphael.parodi.pro"
     "https://raphael.parodi.tech"
+    "https://matrix.enium.eu"
+    "https://seerr.infra.parodi.tech"
   ];
 in
 {
@@ -347,6 +349,26 @@ in
               }
             ];
             proxy_url = "http://[::1]:9115";
+          }
+          {
+            job_name = "prometheus";
+            static_configs = [ { targets = [ "[::1]:9090" ]; } ];
+          }
+          {
+            job_name = "alertmanager";
+            static_configs = [ { targets = [ "[::1]:9093" ]; } ];
+          }
+          {
+            job_name = "loki";
+            static_configs = [ { targets = [ "[::1]:3100" ]; } ];
+          }
+          {
+            job_name = "grafana";
+            static_configs = [ { targets = [ "[::1]:3000" ]; } ];
+          }
+          {
+            job_name = "blackbox_exporter";
+            static_configs = [ { targets = [ "[::1]:9115" ]; } ];
           }
         ];
         rules = [
