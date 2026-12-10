@@ -222,6 +222,7 @@ in
       prometheus = {
         enable = true;
         checkConfig = "syntax-only";
+        retentionTime = "30d";
         alertmanagers = [ { static_configs = [ { targets = [ "[::1]:9093" ]; } ]; } ];
         alertmanager = {
           enable = true;
@@ -439,6 +440,12 @@ in
         enable = true;
         configuration = {
           auth_enabled = false;
+          compactor = {
+            working_directory = "/var/lib/loki/compactor";
+            retention_enabled = true;
+            delete_request_store = "filesystem";
+          };
+          limits_config.retention_period = "30d";
           server = {
             http_listen_port = 3100;
             grpc_listen_port = 9095;
