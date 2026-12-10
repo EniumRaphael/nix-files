@@ -107,7 +107,7 @@ in
           dbpassFile = nextcloud-database;
         };
         extraApps = {
-          inherit (pkgs.nextcloud35Packages.apps) calendar contacts tasks;
+          inherit (pkgs.nextcloud35Packages.apps) calendar contacts news tasks;
           user_oidc = pkgs.fetchNextcloudApp {
             appName = "user_oidc";
             appVersion = "8.11.0";
