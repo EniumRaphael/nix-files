@@ -45,7 +45,7 @@
   "panels": [
     {
       "datasource": {
-        "uid": "bfesvtbn7l534f"
+        "uid": "loki"
       },
       "fieldConfig": {
         "defaults": {
@@ -164,7 +164,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "bfesvtbn7l534f"
+            "uid": "loki"
           },
           "direction": "backward",
           "editorMode": "code",
@@ -178,7 +178,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "bfesvtbn7l534f"
+            "uid": "loki"
           },
           "direction": "backward",
           "editorMode": "code",
@@ -192,7 +192,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "bfesvtbn7l534f"
+            "uid": "loki"
           },
           "direction": "backward",
           "editorMode": "code",
@@ -206,7 +206,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "bfesvtbn7l534f"
+            "uid": "loki"
           },
           "direction": "backward",
           "editorMode": "code",
@@ -234,7 +234,7 @@
     {
       "datasource": {
         "type": "loki",
-        "uid": "bfesvtbn7l534f"
+        "uid": "loki"
       },
       "fieldConfig": {
         "defaults": {
@@ -427,7 +427,7 @@
     {
       "datasource": {
         "type": "loki",
-        "uid": "bfesvtbn7l534f"
+        "uid": "loki"
       },
       "description": "All warn/error's logs will be printed here",
       "fieldConfig": {
@@ -461,7 +461,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "bfesvtbn7l534f"
+            "uid": "loki"
           },
           "direction": "backward",
           "editorMode": "code",
@@ -479,7 +479,7 @@
     {
       "datasource": {
         "type": "loki",
-        "uid": "bfesvtbn7l534f"
+        "uid": "loki"
       },
       "description": "All infos logs will be printed here",
       "fieldConfig": {
@@ -513,7 +513,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "bfesvtbn7l534f"
+            "uid": "loki"
           },
           "direction": "backward",
           "editorMode": "code",
@@ -540,7 +540,7 @@
           "text": "systemd-journal",
           "value": "systemd-journal"
         },
-        "datasource": "bfesvtbn7l534f",
+        "datasource": "loki",
         "definition": "label_values(job)",
         "includeAll": false,
         "label": "App",
