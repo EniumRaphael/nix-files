@@ -206,7 +206,7 @@ in
             role_attribute_strict = false;
             skip_org_role_sync = false;
           };
-          log.level = "debug";
+          log.level = "info";
           auth = {
             disable_login_form = true;
             disable_signout_menu = false;
@@ -214,8 +214,8 @@ in
           security = {
             secret_key = "$__file{${config.age.secrets.grafana-secret-key.path}}";
             cookie_secure = true;
-            cookie_samesite = "none";
-            allow_embedding = true;
+            cookie_samesite = "lax";
+            allow_embedding = false;
           };
         };
       };
@@ -223,6 +223,7 @@ in
         enable = true;
         checkConfig = "syntax-only";
         retentionTime = "30d";
+        listenAddress = "[::1]";
         alertmanagers = [ { static_configs = [ { targets = [ "[::1]:9093" ]; } ]; } ];
         alertmanager = {
           enable = true;
@@ -284,6 +285,7 @@ in
         exporters = {
           blackbox = {
             enable = true;
+            listenAddress = "[::1]";
             configFile = pkgs.writeText "blackbox-exporter.yml" ''
               modules:
                 http_2xx:
@@ -297,8 +299,14 @@ in
                     fail_if_not_ssl: false
             '';
           };
-          node.enable = true;
-          systemd.enable = true;
+          node = {
+            enable = true;
+            listenAddress = "[::1]";
+          };
+          systemd = {
+            enable = true;
+            listenAddress = "[::1]";
+          };
         };
         scrapeConfigs = [
           {
@@ -447,7 +455,9 @@ in
           };
           limits_config.retention_period = "30d";
           server = {
+            http_listen_address = "::1";
             http_listen_port = 3100;
+            grpc_listen_address = "::1";
             grpc_listen_port = 9095;
           };
           common = {
@@ -459,6 +469,7 @@ in
               };
             };
             replication_factor = 1;
+            instance_addr = "::1";
             ring = {
               instance_addr = "::1";
               kvstore.store = "inmemory";
@@ -517,7 +528,7 @@ in
 
           loki.write "local" {
             endpoint {
-              url = "http://localhost:3100/loki/api/v1/push"
+              url = "http://[::1]:3100/loki/api/v1/push"
             }
           }
         '';
