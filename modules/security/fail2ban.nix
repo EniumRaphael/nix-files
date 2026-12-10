@@ -46,7 +46,6 @@ in
         sshd.settings = {
           enable = true;
           filter = "sshd";
-          action = "iptables-multiport[name=SSH, port=\"ssh\"]";
           backend = "systemd";
           maxretry = 3;
         };
