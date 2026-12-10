@@ -55,18 +55,34 @@ in
         '';
       })
       (lib.mkIf cfg.resolved {
+        networking.nameservers = [
+          "1.1.1.1#cloudflare-dns.com"
+          "2606:4700:4700::1111#cloudflare-dns.com"
+          "1.0.0.1#cloudflare-dns.com"
+          "2606:4700:4700::1001#cloudflare-dns.com"
+        ];
         services.resolved = {
           enable = true;
           settings.Resolve = {
-            DNSOverTLS = "opportunistic";
+            DNSOverTLS = true;
             DNSSEC = "allow-downgrade";
+            FallbackDNS = "";
+            # Prioritaire sur les DNS poussés par un lien
+            Domains = [ "~." ];
           };
         };
-        systemd.network.networks."25-wireless" = lib.mkIf cfg.wireless {
+        systemd.network.networks = lib.genAttrs (
+          [
+            "99-ethernet-default-dhcp"
+            "99-wireless-client-dhcp"
+          ]
+          ++ lib.optional cfg.wireless "25-wireless"
+          ++ lib.optional cfg.version6.enable "40-${cfg.version6.interface}"
+        ) (_: {
           dhcpV4Config.UseDNS = false;
           dhcpV6Config.UseDNS = false;
           ipv6AcceptRAConfig.UseDNS = false;
-        };
+        });
       })
     ]
   );

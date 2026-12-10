@@ -64,7 +64,7 @@ in
       resolved = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Enable systemd-resolved with opportunistic DNS over TLS";
+        description = "Enable systemd-resolved with Cloudflare over strict DNS over TLS";
       };
       version6 = {
         enable = lib.mkOption {

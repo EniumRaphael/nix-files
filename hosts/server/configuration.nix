@@ -53,6 +53,7 @@
     network = {
       enable = true;
       wireless = false;
+      resolved = true;
       version6 = {
         enable = true;
         interface = "enp0s31f6";
@@ -101,20 +102,6 @@
       address = "fe80::3a07:16ff:fecb:a63c";
       interface = "enp0s31f6";
     };
-    nameservers = [
-      "194.242.2.2"
-      "2a07:e340::2"
-      "194.242.2.3"
-      "2a07:e340::3"
-      "194.242.2.4"
-      "2a07:e340::4"
-      "194.242.2.5"
-      "2a07:e340::5"
-      "194.242.2.6"
-      "2a07:e340::6"
-      "194.242.2.9"
-      "2a07:e340::9"
-    ];
   };
 
   service = {
