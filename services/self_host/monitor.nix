@@ -18,7 +18,7 @@ let
     "https://git.enium.eu"
     "https://jellyfin.infra.parodi.tech"
     "https://monitor.enium.eu"
-    "https://nextcloud.enium.eu"
+    "https://nextcloud.parodi.tech"
     "https://radarr.infra.parodi.tech"
     "https://immich.infra.parodi.tech"
     "https://sonarr.infra.parodi.tech"
