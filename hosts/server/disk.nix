@@ -86,4 +86,29 @@
     };
     zfs.forceImportRoot = false;
   };
+  services = {
+    zfs = {
+      autoScrub = {
+        enable = true;
+        interval = "monthly";
+        pools = [ "rpool" ];
+      };
+      zed.settings = {
+        ZED_EMAIL_ADDR = [ "root@parodi.tech" ];
+        ZED_EMAIL_PROG = "/run/wrappers/bin/sendmail";
+        ZED_EMAIL_OPTS = "@ADDRESS@";
+        ZED_NOTIFY_VERBOSE = true;
+      };
+    };
+    sanoid = {
+      enable = true;
+      datasets."rpool/data" = {
+        hourly = 24;
+        daily = 7;
+        monthly = 3;
+        autosnap = true;
+        autoprune = true;
+      };
+    };
+  };
 }
