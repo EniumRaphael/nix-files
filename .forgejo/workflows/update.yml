@@ -54,8 +54,12 @@ jobs:
             | jq -r --arg b "$BRANCH" '.[] | select(.head.ref == $b) | .number' \
             | head -n1)
           if [ -z "$num" ]; then
-            curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+            num=$(curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
               -d "$(jq -n --arg h "$BRANCH" --arg b "$BASE" --arg t "$TITLE" \
                 '{head: $h, base: $b, title: $t, body: "Mise à jour automatique du lock."}')" \
-              "$API/pulls" > /dev/null
+              "$API/pulls" | jq -r .number)
           fi
+          # merge automatique quand les checks de pr.yml passent (relancé si la PR existait déjà)
+          curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+            -d '{"Do":"rebase","merge_when_checks_succeed":true}' \
+            "$API/pulls/$num/merge" > /dev/null
